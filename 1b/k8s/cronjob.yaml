@@ -1,0 +1,28 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: cats-dogs-cleanup-cronjob
+spec:
+  schedule: "*/2 * * * *"          # every 2 minutes
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: vote-cleanup
+              image: cats-dogs:v3
+              imagePullPolicy: IfNotPresent
+              envFrom:
+                - configMapRef:
+                    name: cats-dogs-config
+              command: ["python", "-c"]
+              args:
+                - |
+                  import json, os, time, urllib.request
+                  url = os.environ["APP_SERVICE_URL"]
+                  print(time.strftime("%Y-%m-%d %H:%M:%S"), "Scheduled maintenance: clearing old vote data")
+                  result = json.load(urllib.request.urlopen(urllib.request.Request(url + "/api/reset", method="POST")))
+                  print("Cleanup finished:", result)

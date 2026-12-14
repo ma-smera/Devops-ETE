@@ -1,0 +1,27 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: cats-dogs-seed-job
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: seed-votes
+          image: cats-dogs:v3
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef:
+                name: cats-dogs-config
+          command: ["python", "-c"]
+          args:
+            - |
+              import json, os, urllib.request
+              url = os.environ["APP_SERVICE_URL"]
+              print("One-time job: seeding initial votes into", url)
+              for animal, count in [("cats", 5), ("dogs", 3)]:
+                  for i in range(count):
+                      urllib.request.urlopen(urllib.request.Request(url + "/vote/" + animal, method="POST"))
+              votes = json.load(urllib.request.urlopen(url + "/api/votes"))
+              print("Seeding finished. Current votes:", votes)

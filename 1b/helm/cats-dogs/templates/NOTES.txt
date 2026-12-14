@@ -1,0 +1,4 @@
+Cats vs Dogs has been deployed as release {{ .Release.Name }} (revision {{ .Release.Revision }}).
+Open the app with:
+  kubectl port-forward svc/{{ .Release.Name }}-service 8086:{{ .Values.service.port }} -n {{ .Release.Namespace }}
+  then browse to http://localhost:8086

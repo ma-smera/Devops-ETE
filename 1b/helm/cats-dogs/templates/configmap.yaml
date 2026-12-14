@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-config
+data:
+  APP_TITLE: {{ .Values.config.appTitle | quote }}
+  WELCOME_MESSAGE: {{ .Values.config.welcomeMessage | quote }}
+  THEME_COLOR: {{ .Values.config.themeColor | quote }}
+  APP_ENV: {{ .Values.config.appEnv | quote }}
+  DB_HOST: {{ .Values.config.dbHost | quote }}

@@ -1,0 +1,31 @@
+replicaCount: 2
+
+image:
+  repository: cats-dogs
+  tag: v3
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 80
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 64Mi
+  limits:
+    cpu: 250m
+    memory: 128Mi
+
+# non-sensitive settings -> ConfigMap
+config:
+  appTitle: "Cats vs Dogs (Helm)"
+  welcomeMessage: "Deployed with Helm - vote now!"
+  themeColor: "#fdf6e3"
+  appEnv: "staging"
+  dbHost: "catsdogs-db.helm-demo.svc.cluster.local"
+
+# sensitive settings -> Secret
+db:
+  username: catsdogs_admin
+  password: CatsDogs@2026
