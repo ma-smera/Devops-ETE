@@ -31,6 +31,7 @@ PAGE = """
   <p style="font-size:20px">{{ message }}</p>
   <form method="post" action="/vote/cats" style="display:inline"><button class="btn cats">Cats ({{ votes.cats }})</button></form>
   <form method="post" action="/vote/dogs" style="display:inline"><button class="btn dogs">Dogs ({{ votes.dogs }})</button></form>
+  <p style="font-size:20px"><b>Total votes:</b> {{ votes.cats + votes.dogs }}</p>
   <div class="info">
     <p><span class="badge">Version {{ version }}</span></p>
     <p><b>Git commit:</b> {{ commit }}</p>
@@ -60,6 +61,11 @@ def vote(animal):
 @app.route("/api/votes")
 def api_votes():
     return jsonify(votes)
+
+
+@app.route("/api/total")
+def api_total():
+    return jsonify({"total": votes["cats"] + votes["dogs"]})
 
 
 @app.route("/health")

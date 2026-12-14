@@ -37,3 +37,11 @@ def test_vote_for_dogs(client):
 def test_unknown_animal_is_rejected(client):
     res = client.post("/vote/birds")
     assert res.status_code == 404
+
+
+def test_total_votes(client):
+    client.post("/vote/cats")
+    client.post("/vote/dogs")
+    client.post("/vote/dogs")
+    assert client.get("/api/total").get_json() == {"total": 3}
+    assert b"Total votes:</b> 3" in client.get("/").data
