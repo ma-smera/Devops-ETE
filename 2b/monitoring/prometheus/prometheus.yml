@@ -1,0 +1,76 @@
+# Prometheus configuration for monitoring the Cats vs Dogs application
+global:
+  scrape_interval: 15s          # how often targets are scraped
+  evaluation_interval: 15s      # how often alert rules are evaluated
+
+# Send firing alerts to Alertmanager
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager.monitoring.svc:9093"]
+
+rule_files:
+  - /etc/prometheus/rules/alert-rules.yml
+
+scrape_configs:
+  # 1. Prometheus itself
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  # 2. Application metrics: the Flask app exports /metrics with prometheus_client.
+  #    Pods are discovered automatically through the prometheus.io/* annotations.
+  - job_name: cats-dogs-app
+    kubernetes_sd_configs:
+      - role: pod
+        namespaces:
+          names: [cats-dogs-app]
+    relabel_configs:
+      - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+        action: keep
+        regex: "true"
+      - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]
+        action: replace
+        target_label: __metrics_path__
+        regex: (.+)
+      - source_labels: [__address__, __meta_kubernetes_pod_annotation_prometheus_io_port]
+        action: replace
+        regex: ([^:]+)(?::\d+)?;(\d+)
+        replacement: $1:$2
+        target_label: __address__
+      - source_labels: [__meta_kubernetes_namespace]
+        target_label: namespace
+      - source_labels: [__meta_kubernetes_pod_name]
+        target_label: pod
+
+  # 3. Kubernetes object state (deployments, pods, replicas, resource limits) from kube-state-metrics
+  - job_name: kube-state-metrics
+    static_configs:
+      - targets: ["kube-state-metrics.monitoring.svc:8080"]
+
+  # 4. Container CPU and memory usage from the kubelet's built-in cAdvisor exporter
+  - job_name: kubernetes-cadvisor
+    scheme: https
+    tls_config:
+      ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+      insecure_skip_verify: true
+    authorization:
+      credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+    kubernetes_sd_configs:
+      - role: node
+    relabel_configs:
+      - target_label: __address__
+        replacement: kubernetes.default.svc:443
+      - source_labels: [__meta_kubernetes_node_name]
+        regex: (.+)
+        target_label: __metrics_path__
+        replacement: /api/v1/nodes/$1/proxy/metrics/cadvisor
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        action: keep
+        regex: container_cpu_usage_seconds_total|container_memory_working_set_bytes|container_cpu_cfs_throttled_periods_total|container_cpu_cfs_periods_total
+
+  # 5. Alertmanager
+  - job_name: alertmanager
+    static_configs:
+      - targets: ["alertmanager.monitoring.svc:9093"]

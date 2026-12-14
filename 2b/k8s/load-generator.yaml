@@ -1,0 +1,35 @@
+# Sends steady traffic to the app so the request-rate panel has data
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: load-generator
+  namespace: cats-dogs-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: load-generator
+  template:
+    metadata:
+      labels:
+        app: load-generator
+    spec:
+      containers:
+        - name: load
+          image: cats-dogs:v4-metrics
+          imagePullPolicy: IfNotPresent
+          command: ["python", "-u", "-c"]
+          args:
+            - |
+              import random, time, urllib.request
+              base = "http://cats-dogs"
+              while True:
+                  for path, data in [("/", None), ("/health", None), ("/vote/" + random.choice(["cats", "dogs"]), b"")]:
+                      try:
+                          urllib.request.urlopen(base + path, data=data, timeout=2).read()
+                      except Exception as e:
+                          print("request failed:", path, e)
+                  time.sleep(0.2)
+          resources:
+            requests: { cpu: "20m", memory: "32Mi" }
+            limits: { cpu: "100m", memory: "64Mi" }

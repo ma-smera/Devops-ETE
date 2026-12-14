@@ -1,0 +1,24 @@
+# Deploy the whole monitoring stack with:  kubectl apply -k 2b/monitoring
+namespace: monitoring
+resources:
+  - namespace.yaml
+  - kube-state-metrics/kube-state-metrics.yaml
+  - prometheus/prometheus.yaml
+  - alertmanager/alertmanager.yaml
+  - alert-receiver/alert-receiver.yaml
+  - grafana/grafana.yaml
+configMapGenerator:            # config files are kept as plain files and turned into ConfigMaps
+  - name: prometheus-config
+    files: [prometheus/prometheus.yml]
+  - name: prometheus-rules
+    files: [prometheus/alert-rules.yml]
+  - name: alertmanager-config
+    files: [alertmanager/alertmanager.yml]
+  - name: alert-receiver-code
+    files: [alert-receiver/receiver.py]
+  - name: grafana-datasource
+    files: [grafana/datasource.yml]
+  - name: grafana-dashboard-provider
+    files: [grafana/dashboard-provider.yml]
+  - name: grafana-dashboard
+    files: [grafana/cats-dogs-dashboard.json]

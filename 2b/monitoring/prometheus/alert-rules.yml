@@ -1,0 +1,56 @@
+groups:
+  - name: cats-dogs-availability
+    rules:
+      # Fires when no pod of the application is available (application is down)
+      - alert: CatsDogsAppDown
+        expr: kube_deployment_status_replicas_available{namespace="cats-dogs-app", deployment="cats-dogs"} < 1
+        for: 30s
+        labels:
+          severity: critical
+          team: operations
+        annotations:
+          summary: "Cats vs Dogs application is unavailable"
+          description: "Deployment cats-dogs in namespace cats-dogs-app has 0 available pods for more than 30 seconds."
+
+      # Fires when fewer pods are running than requested (degraded service)
+      - alert: CatsDogsReplicasMissing
+        expr: |
+          kube_deployment_status_replicas_available{namespace="cats-dogs-app", deployment="cats-dogs"}
+            < kube_deployment_spec_replicas{namespace="cats-dogs-app", deployment="cats-dogs"}
+        for: 1m
+        labels:
+          severity: warning
+          team: operations
+        annotations:
+          summary: "Cats vs Dogs is running with missing replicas"
+          description: "Only {{ $value }} pod(s) of cats-dogs are available."
+
+  - name: cats-dogs-resources
+    rules:
+      # Fires when a pod uses more than 80% of its CPU limit (limit = 250m)
+      - alert: CatsDogsHighCPU
+        expr: |
+          sum by (pod) (rate(container_cpu_usage_seconds_total{namespace="cats-dogs-app", container="cats-dogs"}[1m]))
+            / sum by (pod) (kube_pod_container_resource_limits{namespace="cats-dogs-app", container="cats-dogs", resource="cpu"})
+            > 0.8
+        for: 30s
+        labels:
+          severity: warning
+          team: operations
+        annotations:
+          summary: "High CPU usage on pod {{ $labels.pod }}"
+          description: "Pod {{ $labels.pod }} is using {{ $value | humanizePercentage }} of its CPU limit."
+
+      # Fires when a pod uses more than 80% of its memory limit (limit = 128Mi)
+      - alert: CatsDogsHighMemory
+        expr: |
+          sum by (pod) (container_memory_working_set_bytes{namespace="cats-dogs-app", container="cats-dogs"})
+            / sum by (pod) (kube_pod_container_resource_limits{namespace="cats-dogs-app", container="cats-dogs", resource="memory"})
+            > 0.8
+        for: 1m
+        labels:
+          severity: warning
+          team: operations
+        annotations:
+          summary: "High memory usage on pod {{ $labels.pod }}"
+          description: "Pod {{ $labels.pod }} is using {{ $value | humanizePercentage }} of its memory limit."

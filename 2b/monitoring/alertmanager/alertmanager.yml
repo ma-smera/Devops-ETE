@@ -1,0 +1,27 @@
+# Alertmanager configuration: groups alerts and notifies the operations team
+global:
+  resolve_timeout: 2m
+
+route:
+  receiver: operations-team
+  group_by: [alertname, namespace]
+  group_wait: 10s          # wait before sending the first notification of a group
+  group_interval: 30s      # wait before sending updates for a group
+  repeat_interval: 1h      # resend if the alert is still firing
+  routes:
+    - matchers: [severity="critical"]
+      receiver: operations-team
+      group_wait: 5s
+
+receivers:
+  - name: operations-team
+    # Webhook notification to the operations team's alert receiver service
+    webhook_configs:
+      - url: http://alert-receiver.monitoring.svc:5001/alerts
+        send_resolved: true
+
+# Do not send the warning "replicas missing" alert while the critical "app down" alert is firing
+inhibit_rules:
+  - source_matchers: [alertname="CatsDogsAppDown"]
+    target_matchers: [alertname="CatsDogsReplicasMissing"]
+    equal: [namespace]
