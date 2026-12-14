@@ -7,3 +7,6 @@ form { display: inline; }
 .dogs { background: #2980b9; }
 .info { margin-top: 25px; font-size: 18px; color: #333; }
 .badge { display: inline-block; background: #2c3e50; color: white; padding: 6px 14px; border-radius: 6px; }
+.result { font-size: 22px; font-weight: bold; }
+.bar { width: 420px; height: 18px; margin: 10px auto; background: #2980b9; border-radius: 9px; overflow: hidden; }
+.bar-cats { height: 100%; background: #e67e22; }

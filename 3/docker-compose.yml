@@ -6,11 +6,11 @@ name: cats-dogs-node
 
 services:
   app:
-    image: smeranil11/cats-dogs-node:1.0.0     # image pushed to Docker Hub
+    image: smeranil11/cats-dogs-node:1.1.0     # image pushed to Docker Hub
     build:
       context: .
       args:
-        APP_VERSION: 1.0.0
+        APP_VERSION: 1.1.0
     container_name: cats-dogs-app
     ports:
       - "3000:3000"                            # host:container

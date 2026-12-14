@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { createApp } = require('../src/app');
+const { createApp, percentages } = require('../src/app');
 const { createStore } = require('../src/store');
 
 async function withServer(fn) {
@@ -30,4 +30,14 @@ test('voting increases the count', () => withServer(async (base) => {
 test('unknown animal is rejected', () => withServer(async (base) => {
   const res = await fetch(base + '/vote/birds', { method: 'POST', redirect: 'manual' });
   assert.strictEqual(res.status, 404);
+}));
+
+test('vote percentages are calculated', () => {
+  assert.deepStrictEqual(percentages({ cats: 1, dogs: 3 }), { cats: 25, dogs: 75, total: 4 });
+  assert.deepStrictEqual(percentages({ cats: 0, dogs: 0 }), { cats: 0, dogs: 0, total: 0 });
+});
+
+test('home page shows the vote share', () => withServer(async (base) => {
+  await fetch(base + '/vote/cats', { method: 'POST', redirect: 'manual' });
+  assert.match(await (await fetch(base + '/')).text(), /Cats 100% \| Dogs 0%/);
 }));
