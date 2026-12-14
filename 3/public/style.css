@@ -1,0 +1,9 @@
+body { font-family: Arial, sans-serif; text-align: center; background: #eef6fb; margin-top: 50px; }
+h1 { font-size: 42px; }
+.message { font-size: 20px; }
+form { display: inline; }
+.btn { font-size: 24px; padding: 15px 40px; margin: 20px; border: none; border-radius: 8px; cursor: pointer; color: white; }
+.cats { background: #e67e22; }
+.dogs { background: #2980b9; }
+.info { margin-top: 25px; font-size: 18px; color: #333; }
+.badge { display: inline-block; background: #2c3e50; color: white; padding: 6px 14px; border-radius: 6px; }

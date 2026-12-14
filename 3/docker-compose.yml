@@ -1,0 +1,46 @@
+# Cats vs Dogs (Node.js) + MongoDB
+#   docker compose up -d     start both containers
+#   docker compose ps        check status
+#   docker compose down      stop (data stays in the mongo-data volume)
+name: cats-dogs-node
+
+services:
+  app:
+    image: smeranil11/cats-dogs-node:1.0.0     # image pushed to Docker Hub
+    build:
+      context: .
+      args:
+        APP_VERSION: 1.0.0
+    container_name: cats-dogs-app
+    ports:
+      - "3000:3000"                            # host:container
+    environment:
+      MONGO_URL: mongodb://mongo:27017/catsdogs   # "mongo" = service name, resolved on the network
+    depends_on:
+      mongo:
+        condition: service_healthy             # start the app only when MongoDB is ready
+    networks:
+      - cats-dogs-net
+    restart: unless-stopped
+
+  mongo:
+    image: mongo:7
+    container_name: cats-dogs-mongo
+    volumes:
+      - mongo-data:/data/db                    # persistent storage for the votes
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - cats-dogs-net
+    restart: unless-stopped
+    # no ports published: MongoDB is reachable only by the app on the private network
+
+networks:
+  cats-dogs-net:
+    driver: bridge
+
+volumes:
+  mongo-data:
