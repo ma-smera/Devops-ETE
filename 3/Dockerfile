@@ -11,7 +11,7 @@ RUN npm ci --omit=dev && npm cache clean --force
 COPY src ./src
 COPY public ./public
 
-ARG APP_VERSION=1.0.0
+ARG APP_VERSION=1.1.0
 ENV NODE_ENV=production \
     PORT=3000 \
     APP_VERSION=${APP_VERSION}

@@ -38,7 +38,16 @@ function createApp(store) {
   return app;
 }
 
+// Share of the votes for each animal, in whole percent
+function percentages(votes) {
+  const total = votes.cats + votes.dogs;
+  if (total === 0) return { cats: 0, dogs: 0, total };
+  const cats = Math.round((votes.cats / total) * 100);
+  return { cats, dogs: 100 - cats, total };
+}
+
 function renderPage(votes, version, storage) {
+  const pct = percentages(votes);
   return `<!DOCTYPE html>
 <html>
 <head><title>Cats vs Dogs</title><link rel="stylesheet" href="/style.css"></head>
@@ -47,6 +56,8 @@ function renderPage(votes, version, storage) {
   <p class="message">Which one do you like more? Cast your vote!</p>
   <form method="post" action="/vote/cats"><button class="btn cats">Cats (${votes.cats})</button></form>
   <form method="post" action="/vote/dogs"><button class="btn dogs">Dogs (${votes.dogs})</button></form>
+  <p class="result">Total votes: ${pct.total} &mdash; Cats ${pct.cats}% | Dogs ${pct.dogs}%</p>
+  <div class="bar"><div class="bar-cats" style="width:${pct.total ? pct.cats : 50}%"></div></div>
   <div class="info">
     <p><span class="badge">Version ${version}</span></p>
     <p><b>Votes stored in:</b> ${storage === 'mongodb' ? 'MongoDB' : 'memory'}</p>
@@ -56,4 +67,4 @@ function renderPage(votes, version, storage) {
 </html>`;
 }
 
-module.exports = { createApp };
+module.exports = { createApp, percentages };
